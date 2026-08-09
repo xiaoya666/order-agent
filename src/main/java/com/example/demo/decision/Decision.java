@@ -21,37 +21,16 @@ public record Decision(
         List<String> policyRefs,
         Map<String, Object> evidence) {
 
-    /** 决定的下游处理方式——驱动路由与 SLA。 */
-    public enum Handling {
-        /** 无需人工即可执行或拒绝。 */
-        AUTO,
-        /** 转运维处理（重新报价 / 部分处理 / 回收）。 */
-        OPS,
-        /** 必须由合规人工裁定；绝不自动放行。 */
-        COMPLIANCE
-    }
-
     /** 队列的结果集。每个策略分支都恰好映射到其中之一。 */
     public enum DecisionType {
-        COMPLETE(Handling.AUTO),
-        HOLD(Handling.AUTO),
-        REJECT(Handling.AUTO),
-        REQUOTE(Handling.OPS),
-        MANUAL_REVIEW(Handling.OPS),
-        OPS_RECOVERY(Handling.OPS),
-        ESCALATE_COMPLIANCE(Handling.COMPLIANCE),
-        FREEZE(Handling.COMPLIANCE);
-
-        private final Handling handling;
-
-        DecisionType(Handling handling) {
-            this.handling = handling;
-        }
-
-        /** 该决定类型的下游处理归类（自动 / 运维 / 合规）。 */
-        public Handling handling() {
-            return handling;
-        }
+        COMPLETE,
+        HOLD,
+        REJECT,
+        REQUOTE,
+        MANUAL_REVIEW,
+        OPS_RECOVERY,
+        ESCALATE_COMPLIANCE,
+        FREEZE
     }
 
     /** 起一个决定构造器：指定结果类型与命中的规则名。 */

@@ -4,12 +4,10 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.Optional;
 
 /**
  * 队列中的单个订单。队列是异构的：出现哪些字段取决于 {@link OrderType}，
- * 因此类型专属的腿（{@link #deposit}、{@link #payout}、{@link #counterparty}）可为 null，
- * 并以 {@link Optional} 访问器暴露。
+ * 因此类型专属的腿（{@link #deposit}、{@link #payout}、{@link #counterparty}）可为 null。
  *
  * <p>客户写的任何东西——尤其 {@link #customerNote}——都是不可信输入，任何决策规则都不读它。
  */
@@ -46,20 +44,5 @@ public record Order(
             return deposit.network();
         }
         return network;
-    }
-
-    /** 入金加密币腿（仅 off_ramp 有）。 */
-    public Optional<Deposit> depositOpt() {
-        return Optional.ofNullable(deposit);
-    }
-
-    /** 出金法币腿（仅 off_ramp 有）。 */
-    public Optional<Payout> payoutOpt() {
-        return Optional.ofNullable(payout);
-    }
-
-    /** 对手方 VASP（仅 withdrawal 可能有）。 */
-    public Optional<Counterparty> counterpartyOpt() {
-        return Optional.ofNullable(counterparty);
     }
 }

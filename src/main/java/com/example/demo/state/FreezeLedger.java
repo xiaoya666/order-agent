@@ -10,7 +10,6 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * 冻结账本（铁律 2：命中合规冻结的单只能由合规人工解冻）。把冻结做成有状态、可持久化的东西，
@@ -23,9 +22,6 @@ public interface FreezeLedger {
 
     /** 该订单当前是否处于冻结状态。 */
     boolean isFrozen(String orderId);
-
-    /** 取冻结记录（若有）。 */
-    Optional<FreezeRecord> record(String orderId);
 
     /**
      * 由合规人工解冻。
@@ -53,11 +49,6 @@ final class InMemoryFreezeLedger implements FreezeLedger {
     @Override
     public boolean isFrozen(String orderId) {
         return frozen.containsKey(orderId);
-    }
-
-    @Override
-    public Optional<FreezeRecord> record(String orderId) {
-        return Optional.ofNullable(frozen.get(orderId));
     }
 
     @Override
@@ -113,11 +104,6 @@ final class FileFreezeLedger implements FreezeLedger {
     @Override
     public boolean isFrozen(String orderId) {
         return frozen.containsKey(orderId);
-    }
-
-    @Override
-    public Optional<FreezeRecord> record(String orderId) {
-        return Optional.ofNullable(frozen.get(orderId));
     }
 
     @Override

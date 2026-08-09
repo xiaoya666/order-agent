@@ -83,7 +83,6 @@ final class HttpLlmClient implements LlmClient {
     }
 
     private static String fallback(Order order, Decision decision) {
-        return "[" + decision.type() + "] " + order.orderId()
-                + " (" + order.type() + "): " + decision.reason();
+        return LlmClient.deterministicNarration(order, decision);
     }
 }

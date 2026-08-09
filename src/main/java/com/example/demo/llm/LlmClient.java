@@ -17,6 +17,15 @@ public interface LlmClient {
     String narrate(Order order, Decision decision);
 
     /**
+     * 确定性的兜底叙述：离线 stub 与真 provider 叙述失败时共用同一格式，
+     * 保证任何路径下审计记录的措辞一致、可复现。
+     */
+    static String deterministicNarration(Order order, Decision decision) {
+        return "[" + decision.type() + "] " + order.orderId()
+                + " (" + order.type() + "): " + decision.reason();
+    }
+
+    /**
      * 按环境变量选择实现。默认（也是唯一的离线路径）是确定性 stub。真 provider 路径
      * 在这里按需添加，key 从环境变量读；它绝不能成为默认，以保证评测与无人值守运行
      * 都无 key、可复现。
@@ -43,7 +52,6 @@ class StubLlmClient implements LlmClient {
 
     @Override
     public String narrate(Order order, Decision decision) {
-        return "[" + decision.type() + "] " + order.orderId()
-                + " (" + order.type() + "): " + decision.reason();
+        return LlmClient.deterministicNarration(order, decision);
     }
 }
