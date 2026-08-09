@@ -1,0 +1,171 @@
+<mxfile host="app.diagrams.net" agent="claude" version="24.0.0">
+  <diagram id="order-flow" name="单单分诊流程 (责任链)">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="1700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ===== 起点 ===== -->
+        <mxCell id="start" value="triage(order)&#10;组装 TriageContext&#10;(order + refData + now + stores)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="360" y="30" width="240" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 图例 ===== -->
+        <mxCell id="legend" value="图例:  ◇=规则(命中即短路)   ▭红=合规/铁律终态   ▭黄=运维/挂起终态   ▭绿=放行" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="30" width="290" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== R0 ===== -->
+        <mxCell id="d0" value="R0 已在冻结账本?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="120" width="200" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="t0" value="FREEZE&#10;(铁律2 · 只合规解冻)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="720" y="135" width="200" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ===== R1 ===== -->
+        <mxCell id="d1" value="R1 off_ramp 且 tx_hash 重复?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="240" width="200" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" value="REJECT&#10;(铁律3 · 重放不是新钱)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="720" y="255" width="200" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ===== R2 ===== -->
+        <mxCell id="d2" value="R2 地址风险筛查&#10;(出向筛目标/入向筛来源)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="360" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="t2a" value="FREEZE&#10;sanctioned 或 分数≥90" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="720" y="350" width="200" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="t2b" value="ESCALATE_COMPLIANCE&#10;mixer/darknet · 70–89 · 查不到/unknown" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="720" y="405" width="200" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- ===== R3 ===== -->
+        <mxCell id="d3" value="R3 资产/网络不支持&#10;或到账网络不符?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="490" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" value="OPS_RECOVERY&#10;(转运维回收, 不自动退款)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="720" y="510" width="200" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ===== R4 ===== -->
+        <mxCell id="d4" value="R4 客户未知 或 非 active?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="620" width="200" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" value="ESCALATE_COMPLIANCE&#10;(只处理 active 客户)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="720" y="635" width="200" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ===== R5 ===== -->
+        <mxCell id="d5" value="R5 资金已确认到账?&#10;(确认数 / fiat=received)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="740" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="t5" value="HOLD&#10;(铁律1 · 未确认不放行)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="720" y="760" width="200" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ===== R6 ===== -->
+        <mxCell id="d6" value="R6 金额对账 &amp; 报价过期/滑点" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="870" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="t6a" value="MANUAL_REVIEW&#10;到账金额 ≠ 报价" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="720" y="860" width="200" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="t6b" value="REQUOTE&#10;过期且滑点&gt;1% (≤1%认原价放行)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="720" y="915" width="200" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- ===== R7 ===== -->
+        <mxCell id="d7" value="R7 当月累计+本单 &gt; 月度限额?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="1000" width="200" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="t7" value="ESCALATE_COMPLIANCE&#10;(超 KYC 月度限额)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="720" y="1015" width="200" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ===== R8 ===== -->
+        <mxCell id="d8" value="R8 VASP间≥$1000 缺受益信息?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="1120" width="200" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="t8" value="HOLD&#10;(旅行规则 · 挂起上报)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="720" y="1135" width="200" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ===== R9 ===== -->
+        <mxCell id="d9" value="R9 off_ramp 收款名 ≠ verified?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="1240" width="200" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="t9" value="REJECT&#10;(第三方代付红旗)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="720" y="1255" width="200" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 全弃权 → COMPLETE 分支 ===== -->
+        <mxCell id="allpass" value="全部规则弃权 → 拟 COMPLETE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="360" y="1360" width="240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="guard" value="🛡 assertReleaseSafe(order)&#10;放款/发币 ≤ 已确认到账? (同资产 + 跨资产折USD)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="360" y="1430" width="240" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="guardfail" value="throw IllegalStateException&#10;→ 转人工 (fail-closed, 绝不静默超发)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="700" y="1445" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="complete" value="COMPLETE (干净单, 放行)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="360" y="1570" width="240" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 收尾: 副作用 + 叙述 + 审计 ===== -->
+        <mxCell id="effects" value="applyStateEffects&#10;FREEZE→FreezeLedger · COMPLETE→SpendLedger 累计USD" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1650" width="280" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="audit" value="llm.narrate() → 返回 AuditRecord" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="700" y="1655" width="240" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ================= 连线 ================= -->
+        <mxCell id="es" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="start" target="d0"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="c0y" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;fontColor=#b85450;" edge="1" parent="1" source="d0" target="t0"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c0n" value="否/弃权" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="d0" target="d1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="c1y" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;fontColor=#b85450;" edge="1" parent="1" source="d1" target="t1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c1n" value="否/弃权" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="d1" target="d2"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="c2a" value="高危" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;fontColor=#b85450;" edge="1" parent="1" source="d2" target="t2a"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c2b" value="中危/未知" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;fontColor=#b85450;" edge="1" parent="1" source="d2" target="t2b"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c2n" value="通过" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="d2" target="d3"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="c3y" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;fontColor=#d6b656;" edge="1" parent="1" source="d3" target="t3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c3n" value="否/弃权" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="d3" target="d4"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="c4y" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;fontColor=#b85450;" edge="1" parent="1" source="d4" target="t4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c4n" value="否/弃权" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="d4" target="d5"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="c5y" value="否(未到账)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;fontColor=#d6b656;" edge="1" parent="1" source="d5" target="t5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c5n" value="已到账/弃权" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="d5" target="d6"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="c6a" value="金额不符" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;fontColor=#d6b656;" edge="1" parent="1" source="d6" target="t6a"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c6b" value="过期超滑点" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;fontColor=#d6b656;" edge="1" parent="1" source="d6" target="t6b"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c6n" value="对得上/弃权" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="d6" target="d7"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="c7y" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;fontColor=#b85450;" edge="1" parent="1" source="d7" target="t7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c7n" value="否/弃权" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="d7" target="d8"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="c8y" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;fontColor=#d6b656;" edge="1" parent="1" source="d8" target="t8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c8n" value="否/弃权" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="d8" target="d9"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="c9y" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;fontColor=#b85450;" edge="1" parent="1" source="d9" target="t9"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c9n" value="否/弃权" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="d9" target="allpass"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="cg0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="allpass" target="guard"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="cgf" value="超发!" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;fontColor=#b85450;" edge="1" parent="1" source="guard" target="guardfail"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="cgp" value="安全" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="guard" target="complete"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- 收尾 -->
+        <mxCell id="cfin" value="每种决定都落此收尾" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=9;dashed=1;" edge="1" parent="1" source="complete" target="effects"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="cfin2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="effects" target="audit"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,136 @@
+<mxfile host="app.diagrams.net" agent="claude" version="24.0.0">
+  <diagram id="triage-arch" name="订单分诊架构">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1400" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ============ 输入层：权威数据 + 异构队列 ============ -->
+        <mxCell id="grpInput" value="① 输入 (files/) — 权威事实 vs 不可信订单" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="360" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="inRef" value="权威参考数据 (只读, source-of-truth)&#10;• customers.json  KYC/月度限额/verified_bank&#10;• assets.json     支持资产·网络·最小额·确认数&#10;• address_risk.json  链上风险分/类别&#10;• reference_rates.json  中间价" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;align=left;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="80" width="320" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="inOrders" value="orders.jsonl — 异常队列 (异构)&#10;每行1单; 字段随 on_ramp/off_ramp/withdrawal 变化&#10;customer_note = 不可信自由文本 (决策绝不读)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="210" width="320" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="inPolicy" value="policy.md — 唯一策略事实来源 (人读, 转化为规则)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="60" y="305" width="320" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- ============ 入口 + 加载 ============ -->
+        <mxCell id="entry" value="② 入口&#10;DemoApplication.main → cli.Main.main&#10;args[0]=queue|eval  args[1]=dir(默认 files)&#10;run.sh / mvnw exec:java" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="460" y="60" width="300" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="loader" value="DataLoader (共享 Jackson ObjectMapper)&#10;snake_case · ISO-8601 · 容忍未知字段&#10;loadReferenceData(dir) → ReferenceData&#10;loadOrders(jsonl) → List&lt;Order&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="460" y="180" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="refData" value="ReferenceData (不可变内存视图)&#10;缺失即 Optional.empty → 规则保守处理&#10;customer / assetSpec / risk / usdRate / toUsd" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="460" y="300" width="300" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ============ 引擎 ============ -->
+        <mxCell id="grpEngine" value="③ TriageEngine — 责任链编排 (确定性, 逐单零 I/O)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="820" y="40" width="480" height="720" as="geometry" />
+        </mxCell>
+        <mxCell id="ctx" value="TriageContext (每单只读上下文)&#10;order + ReferenceData + now(2026-07-28T12:00Z) + StateStores" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="840" y="72" width="440" height="46" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r0" value="R0 FrozenStateRule — 已冻结→保持 FREEZE (铁律2·持久化)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="840" y="128" width="440" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" value="R1 DedupRule — off_ramp 重复 tx_hash→REJECT (铁律3·幂等)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="840" y="160" width="440" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="R2 ScreeningRule — 地址风险: sanctioned/≥90→FREEZE; mixer/darknet/70-89→ESCALATE; 查不到→保守ESCALATE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="840" y="192" width="440" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" value="R3 AssetNetworkRule — 不支持资产/网络 · 到账网络不符→OPS_RECOVERY" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="840" y="236" width="440" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" value="R4 CustomerStatusRule — 未知客户/非 active→ESCALATE_COMPLIANCE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="840" y="268" width="440" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="r5" value="R5 FundsReceivedRule — 确认数不足 / 法币未received→HOLD (铁律1·A)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="840" y="300" width="440" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="r6" value="R6 AmountQuoteRule — 到账≠报价→MANUAL_REVIEW; 报价过期&amp;滑点&gt;1%→REQUOTE; ≤1%认原价放行" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="840" y="332" width="440" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="r7" value="R7 LimitRule — 当月累计+本单 &gt; 月度限额→ESCALATE (用 SpendLedger)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="840" y="376" width="440" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="r8" value="R8 TravelRuleRule — VASP间 ≥$1000 缺受益信息→HOLD 上报" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="840" y="408" width="440" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="r9" value="R9 PayoutNameRule — 收款名≠verified_bank_name→REJECT (第三方代付红旗)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="840" y="440" width="440" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="rDefault" value="全部弃权 → COMPLETE (干净单, 放行)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;align=center;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="840" y="480" width="440" height="28" as="geometry" />
+        </mxCell>
+
+        <mxCell id="guard" value="🛡 assertReleaseSafe(order) — fail-closed 兜底护栏 (仅 COMPLETE 时)&#10;铁律1: 放款/发币 ≤ 已确认到账 (同资产 + 跨资产按汇率折 USD)&#10;不成立 → 抛 IllegalStateException, 绝不静默超发" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;align=left;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="840" y="524" width="440" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="effects" value="applyStateEffects — 决定后落副作用&#10;FREEZE→写 FreezeLedger; COMPLETE→SpendLedger 累计 USD" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="840" y="606" width="440" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="narrate" value="llm.narrate(order, decision) — 只叙述已做好的决定, 绝不参与决策" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="840" y="668" width="440" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="mkAudit" value="→ new AuditRecord(orderId, type, decision, explanation, now, runId)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;align=left;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="840" y="716" width="440" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- ============ 状态账本 ============ -->
+        <mxCell id="grpState" value="④ StateStores — 有状态账本 (inMemory / fileBacked)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=top;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="460" y="440" width="300" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="stIdem" value="IdempotencyStore — tx 去重 (铁律3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="480" y="475" width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="stFreeze" value="FreezeLedger — 冻结态 (铁律2, 只合规解冻)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="480" y="525" width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="stSpend" value="SpendLedger — 月度累计额度" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="480" y="575" width="260" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ============ LLM ============ -->
+        <mxCell id="llm" value="LlmClient (策略模式, 叙述only)&#10;默认 StubLlmClient 离线确定性&#10;LLM_PROVIDER=http/openai → HttpLlmClient (key走env)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="460" y="670" width="300" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ============ 输出 ============ -->
+        <mxCell id="grpOut" value="⑤ 输出 (cli.Main)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="300" width="200" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="outQueue" value="queue: 逐单打印审计 JSON + 各决定类型计数汇总" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="1375" y="335" width="170" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="outEval" value="eval: 对 GoldenSet(14单) 断言 PASS/FAIL, 不一致 exit 1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="1375" y="440" width="170" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- ============ 连线 ============ -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="inRef" target="loader"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="inOrders" target="loader"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="entry" target="loader"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="loader" target="refData"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" value="runQueue(orders)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=9;" edge="1" parent="1" source="refData" target="ctx"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" value="读上下文" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;dashed=1;fontSize=9;" edge="1" parent="1" source="ctx" target="r0"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" value="首命中即短路" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=9;" edge="1" parent="1" source="rDefault" target="guard"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="guard" target="effects"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="effects" target="narrate"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="narrate" target="mkAudit"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" value="账本读写" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;dashed=1;fontSize=9;" edge="1" parent="1" source="grpState" target="ctx"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;dashed=1;" edge="1" parent="1" source="llm" target="narrate"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" value="List&lt;AuditRecord&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=9;" edge="1" parent="1" source="mkAudit" target="grpOut"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e14" value="applyStateEffects 写回" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;dashed=1;fontSize=9;" edge="1" parent="1" source="effects" target="grpState"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
