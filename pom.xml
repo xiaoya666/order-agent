@@ -9,10 +9,10 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.power</groupId>
-    <artifactId>demo</artifactId>
+    <artifactId>order-agent</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>demo</name>
-    <description>demo</description>
+    <name>order-agent</name>
+    <description>order-agent</description>
     <url/>
     <licenses>
         <license/>
